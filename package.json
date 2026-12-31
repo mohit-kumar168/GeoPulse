@@ -1,0 +1,16 @@
+{
+  "name": "@geopulse/root",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "cd apps/web && bun run dev",
+    "dev:api": "cd apps/api && bun run dev",
+    "dev:worker": "cd workers/geospatial && .venv/bin/python -m src.main",
+    "build:web": "cd apps/web && bun run build",
+    "typecheck:api": "cd apps/api && bun run typecheck"
+  }
+}

@@ -1,0 +1,30 @@
+# JavaScript
+node_modules/
+.next/
+dist/
+coverage/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Geospatial data and generated artifacts
+data/
+artifacts/
+*.tif
+*.tiff
+*.jp2
+
+# Logs and temporary files
+*.log
+tmp/
+
+# System files
+.DS_Store
