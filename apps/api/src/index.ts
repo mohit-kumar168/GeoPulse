@@ -1,17 +1,57 @@
-import express from "express";
+import { app } from "./app";
+import { env } from "./config/env";
+import { logger } from "./config/logger";
+import { db } from "../prisma/db";
 
-const app = express();
-const PORT = 3001;
+const host =
+  env.NODE_ENV === "production"
+    ? "0.0.0.0"
+    : "127.0.0.1";
 
-app.use(express.json());
+const server = app.listen(env.PORT, host, () => {
+  logger.info(
+    {
+      port: env.PORT,
+      host,
+    },
+    "GeoPulse API started"
+  );
+});
 
-app.get("/health", (req, res) => {
-  res.status(200).json({
-    status: "ok",
-    service: "geopulse-api",
+let isShuttingDown = false;
+
+function shutdown(signal: string) {
+  if (isShuttingDown) return;
+
+  isShuttingDown = true;
+
+  logger.info({ signal }, "Graceful shutdown started");
+
+  const timeout = setTimeout(() => {
+    logger.error("Graceful shutdown timed out");
+    process.exit(1);
+  }, 10_000);
+
+  timeout.unref();
+
+  server.close(async (error) => {
+    try {
+      await db.close();
+
+      if (error) {
+        throw error;
+      }
+
+      logger.info("Graceful shutdown completed");
+      process.exitCode = 0;
+    } catch {
+      logger.error("Shutdown failed");
+      process.exitCode = 1;
+    } finally {
+      clearTimeout(timeout);
+    }
   });
-});
+}
 
-app.listen(PORT, "127.0.0.1", () => {
-  console.log(`GeoPulse API is running at http://localhost:${PORT}`);
-});
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

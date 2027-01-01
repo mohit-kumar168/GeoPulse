@@ -9,8 +9,9 @@
   "scripts": {
     "dev:web": "cd apps/web && bun run dev",
     "dev:api": "cd apps/api && bun run dev",
+    "dev:pretty": "cd apps/api && bun run dev:pretty",
     "dev:worker": "cd workers/geospatial && .venv/bin/python -m src.main",
     "build:web": "cd apps/web && bun run build",
-    "typecheck:api": "cd apps/api && bun run typecheck"
+    "typecheck:api": "cd apps/api && bun run typecheck" 
   }
 }
